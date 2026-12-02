@@ -233,8 +233,9 @@ Ask: **"Are these the tools? Swap anything?"** Wait for yes.
 
 Show: single or multi; for multi, the modules with one line each and who owns what is shared;
 the worst bugs; the phases in order, each with what gets built and a "done when" that can be
-checked; the gate between phases (all tests run, results reported, wait for "proceed"); the
-first end-to-end test and its known right answer; anything still open.
+checked; the gate between phases (all tests run, results reported, wait for "proceed"; for
+multi, a fresh-eyes audit by a helper agent runs first and every finding is fixed or accepted
+by the owner); the first end-to-end test and its known right answer; anything still open.
 
 Before showing it, check silently: does a shared thing have no owner? Are two modules really
 one? Does a module depend on one built later? Does every "done when" name something that can be

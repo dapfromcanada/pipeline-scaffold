@@ -60,6 +60,24 @@ Use as a starting point; override when a phase is unusually risky or trivial.
 
 ---
 
+## Helper agents (multi-agent projects)
+
+A multi-agent project ships four helper agents. A helper runs on the same model as the session
+that starts it unless its file says otherwise, and the template's files don't set one. So the
+tier comes from who starts it:
+
+| Helper | What it does | Tier it should run at |
+|--------|--------------|-----------------------|
+| `auditor` | Fresh-eyes audit before every "proceed" | strongest (latest Opus): it is a review step |
+| `module-checker` | Checks one module against its spec and docs | mid (latest Sonnet) or above |
+| `researcher` | Looks something up and reports back | mid (latest Sonnet) or above |
+| `test-writer` | Writes tests for one rule | mid (latest Sonnet) or above |
+
+The auditor finds; it does not decide. The "proceed?" decision stays with the overseer at the
+strongest tier and the owner, as the rules above say.
+
+---
+
 ## Note on other models
 
 Other Claude model families (for example Claude Fable) are not given a tier here. Do not route
