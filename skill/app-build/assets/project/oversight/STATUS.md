@@ -1,0 +1,28 @@
+# STATUS.md: where everything stands
+
+Kept by the overseer (see `LEAD.md`). Marks: **not started**, **in progress**, **done**,
+**blocked**. Every change gets the date and one line of why.
+
+**Last updated:** {{DATE}}
+
+## Phases (from `docs/PLAN.md`)
+
+| Phase | What | Status | Note |
+| --- | --- | --- | --- |
+| 0. Foundation | Shared pieces, test data, end-to-end test on stubs | not started | |
+
+## Modules
+
+| Module | Phase | Status | SPEC.md | Note |
+| --- | --- | --- | --- | --- |
+{{STATUS_ROWS}}
+
+## Shared pieces
+
+| Piece | Status | Note |
+| --- | --- | --- |
+| Repo structure and rules | done | {{DATE}} |
+| Commit checks (Why/Tested, MODULE.md) | done | Turned on by `python tools/setup.py` |
+| Module guard | done | {{DATE}}; guard tests pass |
+| Shared mailbox (`mail/`) | done | {{DATE}} |
+| End-to-end known-answer test | not started | |

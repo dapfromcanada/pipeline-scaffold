@@ -1,0 +1,9 @@
+# Personal files that never go into Git: the owner's own filled-in copy of the skill (it holds a
+# manuals library address, which works like a password), private notes, and old versions.
+/private/
+
+# Made by artifact/make_artifact_files.py; can always be made again.
+/out/
+
+__pycache__/
+*.pyc

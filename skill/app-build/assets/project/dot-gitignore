@@ -1,0 +1,17 @@
+__pycache__/
+.venv/
+node_modules/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+Thumbs.db
+# Agent marker: one word naming this folder's agent (see .claude/hooks/module_guard.py).
+# Each folder keeps its own, so it's never committed.
+.agent-module
+# Agent copies: each agent's own copy of the repo (git worktree), merged back by the overseer.
+.agent-copies/
+# The shared mailbox: notes between sessions. Coordination only; anything worth keeping goes in
+# commits and docs. See "Mail between sessions" in CLAUDE.md.
+/mail/
