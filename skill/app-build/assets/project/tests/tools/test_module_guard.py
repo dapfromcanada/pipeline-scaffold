@@ -202,6 +202,30 @@ class RealRepo(unittest.TestCase):
             self.assertEqual(live.read_bytes(), src.read_bytes(),
                              f"{live} differs from {src}: make the two the same")
 
+    def test_helper_agents_are_well_formed(self) -> None:
+        """Claude Code drops a helper whose file has no name or description, or a tool it doesn't know."""
+        known = {"Read", "Grep", "Glob", "Bash", "Edit", "Write", "WebSearch", "WebFetch"}
+        files = sorted((ROOT / "templates" / "dot-claude" / "agents").glob("*.md"))
+        self.assertGreaterEqual(len(files), 4)
+        names = set()
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("---\n"), path.name)
+            head = text.split("---\n")[1]
+            fields = dict(line.split(":", 1) for line in head.splitlines() if ":" in line)
+            name = fields.get("name", "").strip()
+            self.assertEqual(name, path.stem, f"{path.name}: name must match the file name")
+            self.assertTrue(fields.get("description", "").strip(), path.name)
+            tools = {t.strip() for t in fields.get("tools", "").split(",") if t.strip()}
+            self.assertTrue(tools and tools <= known, f"{path.name}: unknown tool in {tools}")
+            names.add(name)
+        self.assertEqual(len(names), len(files), "two helpers share a name")
+        for readonly in ("module-checker", "auditor", "researcher"):
+            text = (ROOT / "templates" / "dot-claude" / "agents" / f"{readonly}.md").read_text(encoding="utf-8")
+            tools = text.split("tools:", 1)[1].splitlines()[0]
+            self.assertNotIn("Edit", tools, f"{readonly} must not be able to edit")
+            self.assertNotIn("Write", tools, f"{readonly} must not be able to write")
+
     def test_settings_run_the_guard_on_edit_and_write(self) -> None:
         settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
         hook = settings["hooks"]["PreToolUse"][0]

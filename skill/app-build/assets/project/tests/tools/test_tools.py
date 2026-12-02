@@ -231,6 +231,60 @@ class BranchScope(unittest.TestCase):
         self.assertEqual(self.check("--module", "nosuch"), 3)
 
 
+class GuardLiveCheck(unittest.TestCase):
+    """begin writes a marker, end removes only its own marker and records the result."""
+
+    def setUp(self) -> None:
+        import guard_live_check
+        self.tool = guard_live_check
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / ".claude" / "hooks").mkdir(parents=True)
+        (self.root / ".claude" / "hooks" / "module_guard.py").write_text("x", encoding="utf-8")
+        for name in ("jobs", "people"):
+            (self.root / "modules" / name).mkdir(parents=True)
+            (self.root / "modules" / name / "MODULE.md").write_text("x", encoding="utf-8")
+        (self.root / "oversight").mkdir()
+        (self.root / "oversight" / "STATUS.md").write_text("# STATUS\n", encoding="utf-8")
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def status(self) -> str:
+        return (self.root / "oversight" / "STATUS.md").read_text(encoding="utf-8")
+
+    def test_begin_then_end_blocked(self) -> None:
+        self.assertEqual(self.tool.main(["x", "begin"], self.root), 0)
+        self.assertEqual((self.root / ".agent-module").read_text(encoding="utf-8"), "jobs")
+        self.assertEqual(self.tool.main(["x", "end", "blocked"], self.root), 0)
+        self.assertFalse((self.root / ".agent-module").exists())
+        self.assertFalse((self.root / ".guard-live-check").exists())
+        self.assertIn("Proved on this computer", self.status())
+        self.assertIn("blocked an edit outside the module", self.status())
+
+    def test_end_not_blocked_fails_and_says_so(self) -> None:
+        self.tool.main(["x", "begin"], self.root)
+        self.assertEqual(self.tool.main(["x", "end", "not-blocked"], self.root), 2)
+        self.assertFalse((self.root / ".agent-module").exists())
+        self.assertIn("DID NOT BLOCK", self.status())
+
+    def test_never_touches_a_marker_it_did_not_make(self) -> None:
+        (self.root / ".agent-module").write_text("people", encoding="utf-8")
+        self.assertEqual(self.tool.main(["x", "begin"], self.root), 3)
+        self.assertEqual(self.tool.main(["x", "end", "blocked"], self.root), 3)
+        self.assertEqual((self.root / ".agent-module").read_text(encoding="utf-8"), "people")
+
+    def test_cannot_begin_without_a_guard_or_a_module(self) -> None:
+        (self.root / ".claude" / "hooks" / "module_guard.py").unlink()
+        self.assertEqual(self.tool.main(["x", "begin"], self.root), 3)
+        self.assertFalse((self.root / ".agent-module").exists())
+
+    def test_bad_words_change_nothing(self) -> None:
+        self.tool.main(["x", "begin"], self.root)
+        self.assertEqual(self.tool.main(["x", "end", "maybe"], self.root), 3)
+        self.assertTrue((self.root / ".agent-module").exists())
+
+
 class Setup(unittest.TestCase):
     def test_dry_run_changes_nothing_and_refuses_a_wrong_folder(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

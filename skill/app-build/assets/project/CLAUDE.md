@@ -41,9 +41,10 @@ usually there. Do what it asks, reply by mail, and move each handled note to `ma
 | `docs/RESOURCES.md` | What there is to work from: manuals, documents, existing code, test data, and where each one is |
 | `Reference/` | Manuals converted for reading (`.rag.md` with a `.toc.md` index). Read-only |
 | `docs/standards/` | The coding standards for this kind of app. Read the ones that apply before writing code |
-| `oversight/` | The overseer's files: `LEAD.md` (its job), `STATUS.md` (where everything stands), `AUDIT_LOG.md` (findings) |
+| `oversight/` | The overseer's files: `LEAD.md` (its job), `HANDOVER.md` (what one overseer session leaves for the next), `STATUS.md` (where everything stands), `AUDIT.md` (how the project is checked from outside), `AUDIT_LOG.md` (findings) |
+| `.claude/agents/` | Helper agents for short jobs: `module-checker`, `auditor`, `researcher`, `test-writer` |
 | `mail/` | The shared mailbox: one folder per session (gitignored). See "Mail between sessions" |
-| `tools/` | Commit checks, `check_branch_scope.py` (run before every merge), `new_module.py`, `setup.py`, `run_all_tests.py`, session launchers |
+| `tools/` | Commit checks, `check_branch_scope.py` (run before every merge), `guard_live_check.py` (proves the guard is on in this session), `new_module.py`, `setup.py`, `run_all_tests.py`, session launchers |
 | `templates/` | Templates for a new module and for mail notes, and `dot-claude/`: the master copy of `.claude/` (`tools/setup.py` copies it; a test fails if the two differ) |
 | `tests/` | Tests that belong to no single module (the tool tests, the end-to-end test) |
 
@@ -93,6 +94,10 @@ the code and logs any difference.
   first.** It works from the repo root, never builds features, runs the full test suite, checks
   each module against its docs, keeps `oversight/STATUS.md` current, and writes requests for
   module problems instead of fixing them. It handles work across modules.
+- **Helpers for short jobs.** A session can start a helper agent (`.claude/agents/`) to check
+  a module, look something up, write tests for one rule, or audit a phase. A helper starts
+  fresh, does that one job and reports back. It has the same limits as the session that
+  started it. Building a module stays with that module's own session.
 - **Sessions forget; files don't.** Anything that matters goes into `MODULE.md`, the docs or a
   commit message before the session ends. Mail is for passing notes, not for keeping them.
 

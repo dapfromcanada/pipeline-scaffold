@@ -26,3 +26,10 @@ Kept by the overseer (see `LEAD.md`). Marks: **not started**, **in progress**, *
 | Module guard | done | {{DATE}}; guard tests pass |
 | Shared mailbox (`mail/`) | done | {{DATE}} |
 | End-to-end known-answer test | not started | |
+
+## Proved on this computer
+
+Each computer this project is worked on gets its own lines. `START.md` adds them.
+
+| Date | Computer | What | Result |
+| --- | --- | --- | --- |

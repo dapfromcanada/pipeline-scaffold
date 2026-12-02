@@ -10,8 +10,9 @@ This file holds only the order things get built in, and how we know each step is
 {{PHASES}}
 
 **The gate between phases.** At the end of every phase: run all the tests
-(`python tools/run_all_tests.py`), report "N passed, N failed" to {{OWNER}}, and wait for
-"proceed". Never start the next phase while a test is failing. Every phase leaves the project
+(`python tools/run_all_tests.py`), have the `auditor` helper check the phase with fresh eyes
+(`oversight/AUDIT.md`), report "N passed, N failed" and the audit's findings to {{OWNER}}, and
+wait for "proceed". Never start the next phase while a test is failing. Every phase leaves the project
 in a state that runs. A phase that adds or changes a screen is not done until its hints and
 help are done. After "proceed", the overseer asks once: "Push to GitHub now?"
 

@@ -211,13 +211,16 @@ Offer the refactor tracker (`refactor-template.md`) once; don't make it unasked.
    into a `.claude` folder on the user's disk; the project's setup makes it there from
    `templates/dot-claude/`.) List the folder and confirm the count.
 
-7. **Hand over.**
-   - Built in place, in Claude Code: say what was made and the test result as "N passed, N
-     failed". Then carry on as the overseer: follow `START.md` from its first-commit step.
-   - Copied from a chat: say the tests ran on your work copy, not yet on their computer, and:
+7. **Hand over, and stop.** Say what was made and the test result as "N passed, N failed". If
+   you copied the project from a chat, say the tests ran on your work copy, not yet on their
+   computer. Then, in both cases:
 
-     > Your project folder is ready: `<folder>`.
-     > Open that folder in Claude Code and say: **read START.md**
+   > Your project folder is ready: `<folder>`.
+   > Open that folder in Claude Code in a **new** session and say: **read START.md**
+
+   Do not carry on as the overseer in this session, even in Claude Code. The interview has
+   filled it up, and the guard and helper agents that setup just put in place are only loaded
+   when a session starts. `START.md` proves the guard is live, then the overseer begins fresh.
 
    Either way, say once: agents commit without asking and never push without the user's OK.
    The overseer asks "Push to GitHub now?" at each phase gate. The guard covers Claude's Edit

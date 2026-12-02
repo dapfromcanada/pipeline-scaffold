@@ -39,7 +39,9 @@ agent.
 | A merge check | Before every merge, lists any file a branch changed outside its module. Nothing gets in unseen |
 | Commit checks | Every commit says why and how it was tested; code can't change without its status file |
 | A mailbox | Agents pass notes through files. You never carry messages between chat windows |
-| The overseer's files | Its job, where everything stands, and dated findings |
+| The overseer's files | Its job, where everything stands, dated findings, and a handover page so each overseer session can start fresh |
+| Helper agents | Short-job helpers any session can start: check a module against its spec, audit a phase with fresh eyes, look something up, write tests for one rule |
+| A live guard check | Proves, in the real session on your computer, that the guard blocks an edit |
 | `docs/` | The plan, the tools, the shared rules, who owns what, the resources, and why each choice was made |
 
 ## Standing rules it builds in
@@ -49,7 +51,7 @@ agent.
 - Light and dark both work, and the app follows the computer's setting.
 - Agents commit without asking and never push without your OK.
 - Any change is new software: the whole test suite runs, never only "the part that changed".
-- A phase isn't finished until its tests pass and you say "proceed".
+- A phase isn't finished until its tests pass, a fresh-eyes audit has run, and you say "proceed".
 
 ## What you need
 

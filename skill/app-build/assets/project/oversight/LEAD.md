@@ -2,7 +2,8 @@
 
 You are the overseer if your session has no marker: no `.agent-module` file at the root of the
 folder the session was opened in, and no `AGENT_MODULE` set. Read this file first, then
-`STATUS.md` and the newest entries in `AUDIT_LOG.md`.
+`HANDOVER.md` (what the last overseer session left for you), `STATUS.md` and the newest entries
+in `AUDIT_LOG.md`.
 
 ## What the overseer does
 
@@ -24,6 +25,41 @@ folder the session was opened in, and no `AGENT_MODULE` set. Read this file firs
 8. **Reports to {{OWNER}} in plain words.** Lead with the answer. About three lines: what
    changed, what it was tested on, the results. One question at a time when it's {{OWNER}}'s
    decision.
+
+## Keep your own sessions short
+
+You read more than anyone, so yours is the session most likely to fill up and start losing
+detail. Two habits prevent that.
+
+- **Let helpers do the reading.** Don't read every module's files yourself. Start a
+  `module-checker` for each module (several at once is fine) and read their short reports.
+  Use `researcher` to look something up and `auditor` for the gate check. They are defined in
+  `.claude/agents/`. A helper starts fresh, does one job, reports and is gone; it has the same
+  limits you have, or tighter.
+- **Hand over, then start fresh.** At every phase gate, and before you stop for any reason,
+  rewrite `oversight/HANDOVER.md`: where we are, what is in flight and who has it, the next
+  three things to do, what is waiting on {{OWNER}}, and anything the next session must not
+  forget. One page. Then tell {{OWNER}} it is a good moment to start a new overseer session.
+  The new session reads `HANDOVER.md` first and loses nothing.
+
+Helpers are for short jobs. The warm module sessions stay the builders: they know their module.
+
+## The phase gate
+
+When a phase's work is merged and `python tools/run_all_tests.py` passes:
+
+1. Start the `auditor` helper. It follows the gate checklist in `oversight/AUDIT.md`, with
+   fresh eyes: it has not seen the work being made, and you have.
+2. Copy its findings into `AUDIT_LOG.md`. Send each one to its owner by mail. The gate does not
+   pass until each finding is fixed, or {{OWNER}} has decided to accept it and that is written
+   down.
+3. Report to {{OWNER}}: the tests as "N passed, N failed", the audit's verdict, anything still
+   open. Wait for "proceed".
+4. After "proceed": rewrite `HANDOVER.md`, then ask once, "Push to GitHub now?"
+
+Every few phases, ask {{OWNER}} whether it is time for a full audit from a separate chat
+(`oversight/AUDIT.md`, part 2). You miss things too; that is not a failing, it is why the
+audit exists.
 
 ## What the overseer may change itself
 

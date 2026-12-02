@@ -30,6 +30,11 @@ The choices behind the skill, and the reason for each. New choices go at the bot
 | Agents pass notes through a shared mailbox folder | Without it, agents fall back on the owner to carry text between chat windows |
 | Each agent works in its own copy of the repo (a Git worktree) inside the main folder | Agents can't trip over each other's half-finished work, and nothing lives outside the project folder |
 | The whole project runs end to end from day one, with stand-in modules | Each module then grows inside a test that already passes |
+| Helper agents do the short reading jobs (check a module, audit a phase, look something up, write tests for one rule); the warm module sessions stay the builders | A helper starts fresh and forgets when it's done, which suits checking and suits building badly. Handing the reading to helpers also keeps the overseer's own session small |
+| The overseer rewrites a one-page handover at every phase gate, and the next overseer session starts from it | The overseer reads more than anyone, so its session is the one most likely to fill up and lose detail. Short sessions by routine beat one long one |
+| A fresh-eyes audit runs before every "proceed", from a fixed checklist, by a helper that hasn't seen the work; a full audit from a separate chat every few phases | Whoever builds something is the wrong one to grade it, and that includes the overseer |
+| On each computer, the first session proves the guard is live: it sets a module marker, tries a real edit outside that module, and records that it was refused | The guard's own tests run it by hand. They can't tell whether the session really loaded it. Hooks load when a session starts, so the first session after setup is asked to reopen the folder first |
+| After the interview the skill hands over and stops; the overseer always begins in a new session with "read START.md" | The interview fills the session, and the guard isn't loaded until a session starts |
 | The guard's files are kept as templates and copied into place by the project's own setup | A chat session isn't allowed to write there; setup runs on the owner's computer and is |
 
 ## Rules every project gets

@@ -16,6 +16,13 @@
    Your task is usually there. Reply by mail; move handled notes to `done/`. Never ask
    {{OWNER}} to carry a message.
 
+## Helpers you can use
+
+Short jobs only; you stay the builder of this module. They are defined in `.claude/agents/`.
+
+- `researcher`: look up a tool's current version, or what a manual says about one thing
+- `test-writer`: write tests that try to break one rule in your `SPEC.md`
+
 ## On every commit
 
 - Update `MODULE.md`: what changed (one line under "Changes") and the "Last verified" line
