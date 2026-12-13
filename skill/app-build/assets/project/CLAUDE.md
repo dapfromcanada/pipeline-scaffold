@@ -41,7 +41,7 @@ usually there. Do what it asks, reply by mail, and move each handled note to `ma
 | `docs/RESOURCES.md` | What there is to work from: manuals, documents, existing code, test data, and where each one is |
 | `Reference/` | Manuals converted for reading (`.rag.md` with a `.toc.md` index). Read-only |
 | `docs/standards/` | The coding standards for this kind of app. Read the ones that apply before writing code |
-| `oversight/` | The overseer's files: `LEAD.md` (its job), `HANDOVER.md` (what one overseer session leaves for the next), `STATUS.md` (where everything stands), `AUDIT.md` (how the project is checked from outside), `AUDIT_LOG.md` (findings) |
+| `oversight/` | The overseer's files: `LEAD.md` (its job), `HANDOVER.md` (what one overseer session leaves for the next), `STATUS.md` (where everything stands), `AUDIT.md` (the gate audit and the outside audit, both run every phase), `CLICK_TEST.md` (using the finished phase like a real person), `AUDIT_LOG.md` (findings) |
 | `.claude/agents/` | Helper agents for short jobs: `module-checker`, `auditor`, `researcher`, `test-writer` |
 | `mail/` | The shared mailbox: one folder per session (gitignored). See "Mail between sessions" |
 | `tools/` | Commit checks (message, `MODULE.md`, changed tests), `shared_lock.py` (one session at a time on shared things), `check_branch_scope.py` (run before every merge), `guard_live_check.py` (proves the guard is on in this session), `new_module.py`, `setup.py`, `run_all_tests.py`, session launchers |

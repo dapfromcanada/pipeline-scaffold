@@ -53,14 +53,26 @@ When a phase's work is merged and `python tools/run_all_tests.py` passes:
    fresh eyes: it has not seen the work being made, and you have.
 2. Copy its findings into `AUDIT_LOG.md`. Send each one to its owner by mail. The gate does not
    pass until each finding is fixed, or {{OWNER}} has decided to accept it and that is written
-   down.
-3. Report to {{OWNER}}: the tests as "N passed, N failed", the audit's verdict, anything still
+   down. The same holds for the findings of steps 3 and 4.
+3. **The outside audit** (`oversight/AUDIT.md`, part 2), every phase. A separate session that
+   has had no part in the project, on the strongest model there is (a different one from the
+   builders' if you can). Start it yourself if you are able to start sessions; if not, ask
+   {{OWNER}} to open one in the main folder and say only: "Read `oversight/AUDIT.md` and do the
+   outside audit of phase N." A helper won't do here: it is started by you and shares your
+   view. When its note arrives, commit its report from `Audit/`, check each finding yourself,
+   and log it.
+4. **The click-through test** (`oversight/CLICK_TEST.md`), if the phase added or changed
+   anything a person sees or uses. First add the phase's row of tasks to that file. Then start
+   a fresh session or helper that can drive the app, telling it only: "Read
+   `oversight/CLICK_TEST.md` and do the pass for phase N." Each real bug becomes a failing test
+   first, then a request to the owning module.
+5. Report to {{OWNER}}: the tests as "N passed, N failed", each check's verdict, anything still
    open. Wait for "proceed".
-4. After "proceed": rewrite `HANDOVER.md`, then ask once, "Push to GitHub now?"
+6. After "proceed": rewrite `HANDOVER.md`, then ask once, "Push to GitHub now?"
 
-Every few phases, ask {{OWNER}} whether it is time for a full audit from a separate chat
-(`oversight/AUDIT.md`, part 2). You miss things too; that is not a failing, it is why the
-audit exists.
+You miss things too; that is not a failing, it is why these checks exist. Keep the proof where
+it lasts: what each check found and what happened to it goes in `AUDIT_LOG.md`, never only in
+mail.
 
 ## What the overseer may change itself
 

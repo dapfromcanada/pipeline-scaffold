@@ -34,3 +34,6 @@ Not checked: <what, and why>
 
 The overseer copies your findings into `oversight/AUDIT_LOG.md`. The gate does not pass until
 each one is fixed, or the owner has decided to accept it.
+
+You do the quick gate audit (part 1 of `oversight/AUDIT.md`). The outside audit (part 2) is
+done by a separate session, not by a helper; don't do it in its place.
