@@ -1,6 +1,6 @@
 """Claude Code hook: an agent session can only edit its own files.
 
-Runs before every Edit or Write (see .claude/settings.json).
+Runs before every Edit, Write, MultiEdit or NotebookEdit (see .claude/settings.json).
 
 Which agent is this session? In order:
   1. A marker file called `.agent-module` at the root of the folder the session was opened in,
@@ -8,7 +8,9 @@ Which agent is this session? In order:
      own: each agent works in its own copy of the repo (a git worktree) inside the main folder,
      in `.agent-copies/<name>/`.
   2. Otherwise the AGENT_MODULE environment variable (set by tools/session.sh or session.ps1).
-  3. Neither: the session is the overseer (oversight/LEAD.md) and has no limit.
+  3. Neither: in the main folder (the one holding the real .git folder) the session is the
+     overseer (oversight/LEAD.md) and has no limit. In an agent copy every edit is blocked: a
+     copy that lost its marker must not get the overseer's freedom.
 
 What a module session may edit: everything in `modules/<name>/` EXCEPT its `SPEC.md` (the spec
 changes only when the owner decides; the overseer edits it), plus `docs/DEPENDENCIES.md`.
@@ -20,10 +22,10 @@ Every session may also write in the shared mailbox, `mail/` in the main folder (
 holds the real .git), wherever the session itself was opened. That is how sessions pass notes.
 
 When in doubt it blocks: a marker it can't read, a name that is neither a module nor a listed
-area, an areas file it can't read, or a marker and AGENT_MODULE that disagree all block every
-edit, with a message saying why.
+area, an areas file it can't read, a marker and AGENT_MODULE that disagree, or an agent copy
+with no marker all block every edit, with a message saying why.
 
-Limit: this covers Claude's Edit and Write tools. A shell command can still write files, so the
+Limit: this covers Claude's edit tools. A shell command can still write files, so the
 commit checks and the overseer's review remain the backstop.
 """
 
@@ -152,6 +154,11 @@ def session_module(root: Path) -> str:
     if marked and env and marked != env:
         raise GuardError(f"{MARKER} says '{marked}' but AGENT_MODULE says '{env}'; fix one of them")
     module = marked or env
+    if not module and not (root / ".git").is_dir():
+        # No marker, and this is not the main folder: an agent copy (its .git is a file), or a
+        # folder with no .git at all. Only the main folder's session is the overseer.
+        raise GuardError(f"this folder has no {MARKER} and is not the main folder; write the "
+                         f"module name into {root / MARKER}, or ask the overseer")
     # Read the areas file for every limited session, so a broken one blocks everyone
     # instead of quietly dropping an agent's limits.
     areas = read_areas(root) if module else {}
@@ -192,7 +199,9 @@ def main() -> int:
         print("module_guard: could not read the hook input", file=sys.stderr)
         return 2  # fail closed: a guard that can't read its input blocks
 
-    file_path = (event.get("tool_input") or {}).get("file_path", "")
+    tool_input = event.get("tool_input") or {}
+    # NotebookEdit names its file notebook_path; the others use file_path.
+    file_path = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
     if file_path and in_mailbox(file_path, root):
         return 0  # the shared mailbox: every session may leave notes there
     rel = relative_path(file_path, root) if file_path else None

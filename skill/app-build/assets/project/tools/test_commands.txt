@@ -1,3 +1,8 @@
 # Every test command in the project, one per line. tools/run_all_tests.py runs them all.
 # Add a line whenever a module adds a new kind of test. Never remove one without the owner's OK.
+#
+# If the tests use something that exists only once on this computer (one database, one device),
+# add a line like the one below, without the #. The run then takes that lock first and releases
+# it at the end, so two agents never use it at once. See tools/shared_lock.py.
+# lock: database
 python -m unittest discover -s tests/tools

@@ -11,7 +11,8 @@ Each finding ends with what happened to it: **fixed** (commit), **request** (mai
 
 ## {{DATE}}: known limits of the setup
 
-1. **[confirmed]** The module guard covers Claude's Edit and Write tools only. A shell command
+1. **[confirmed]** The module guard covers Claude's edit tools only (Edit, Write, MultiEdit,
+   NotebookEdit). A shell command
    can still write outside a module's folder. `tools/check_branch_scope.py`, run by the overseer
    before every merge, catches that. **Covered at merge**; an agent can still make the change in
    its own copy, it just can't get it into `main` unseen.

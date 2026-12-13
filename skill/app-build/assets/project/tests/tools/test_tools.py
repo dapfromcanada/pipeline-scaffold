@@ -17,8 +17,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import check_commit_message  # noqa: E402
 import check_module_docs  # noqa: E402
+import check_test_changes  # noqa: E402
 import new_module  # noqa: E402
 import run_all_tests  # noqa: E402
+import shared_lock  # noqa: E402
 
 GOOD = "Fix the thing\n\nWhy: it was broken, e.g. job 12\nTested: 4 passed, 0 failed\n"
 
@@ -52,6 +54,95 @@ class ModuleDocs(unittest.TestCase):
     def test_no_doc_escape_needs_a_reason(self) -> None:
         self.assertTrue(check_module_docs.NO_DOC.search("x [no-doc: typo only]"))
         self.assertFalse(check_module_docs.NO_DOC.search("x [no-doc:]"))
+
+    def test_tests_spec_and_rules_are_not_code(self) -> None:
+        files = ["modules/jobs/tests/test_a.py", "modules/jobs/src/tests/test_b.py",
+                 "modules/jobs/SPEC.md", "modules/jobs/CLAUDE.md"]
+        self.assertEqual(check_module_docs.modules_touched(files), set())
+        # Names that only look like them are still code.
+        for path in ("modules/jobs/src/SPEC.md", "modules/jobs/testsuite/a.py",
+                     "modules/jobs/latests/a.py", "modules/jobs/src/a.py"):
+            self.assertEqual(check_module_docs.modules_touched([path]), {"jobs"}, path)
+
+
+class TestChanges(unittest.TestCase):
+    CHANGES = [("M", "modules/jobs/tests/test_a.py"), ("D", "tests/known_answer/expected.json"),
+               ("R", "modules/jobs/src/tests/old.py"), ("M", "tools/test_commands.txt"),
+               ("A", "modules/jobs/tests/test_new.py"), ("M", "modules/jobs/src/a.py"),
+               ("M", "modules/jobs/latests/a.py")]
+
+    def test_changed_deleted_and_renamed_tests_are_found(self) -> None:
+        self.assertEqual(check_test_changes.changed_tests(self.CHANGES),
+                         ["modules/jobs/src/tests/old.py", "modules/jobs/tests/test_a.py",
+                          "tests/known_answer/expected.json", "tools/test_commands.txt"])
+
+    def test_a_new_test_or_a_code_change_needs_nothing(self) -> None:
+        self.assertEqual(check_test_changes.problems(GOOD, self.CHANGES[4:]), [])
+
+    def test_the_tag_needs_a_real_reason(self) -> None:
+        ok = GOOD + "[test-change: the expected total was wrong, the owner agreed]"
+        self.assertEqual(check_test_changes.problems(ok, self.CHANGES), [])
+        for empty in ("[test-change:]", "[test-change: ]", "[test-change: .]", "[test-change: -- ]",
+                      "[test-change: ok]", "test-change: because"):
+            self.assertEqual(len(check_test_changes.problems(GOOD + empty, self.CHANGES)), 4, empty)
+
+    def test_calling_a_commit_a_merge_is_not_a_way_round(self) -> None:
+        for subject in ("Merge two checks into one\n\n", 'Revert "the old answer"\n\n'):
+            self.assertEqual(len(check_test_changes.problems(subject + GOOD, self.CHANGES)), 4)
+
+
+class SharedLock(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_only_one_holder_and_only_the_holder_releases(self) -> None:
+        mine = shared_lock.take("database", "jobs: testing", self.root)
+        self.assertIsNotNone(mine)
+        self.assertTrue((self.root / "mail" / "lock-database").is_file())
+        self.assertIsNone(shared_lock.take("database", "people: testing", self.root))
+        self.assertIn("jobs: testing", shared_lock.holder("database", self.root))
+        self.assertFalse(shared_lock.release("database", self.root, "someone else's text"))
+        self.assertIsNotNone(shared_lock.holder("database", self.root))
+        self.assertTrue(shared_lock.release("database", self.root, mine))
+        self.assertIsNone(shared_lock.holder("database", self.root))
+        self.assertIsNotNone(shared_lock.take("database", "people: testing", self.root))
+
+    def test_waiting_gives_up_when_the_time_runs_out(self) -> None:
+        shared_lock.take("database", "jobs: testing", self.root)
+        self.assertIsNone(shared_lock.wait_and_take("database", "people", self.root,
+                                                    minutes=0.001, every=0.01))
+
+    def test_command_line(self) -> None:
+        run = lambda *a: shared_lock.main(["x", *a], self.root)  # noqa: E731
+        self.assertEqual(run("take", "database", "jobs: testing"), 0)
+        self.assertEqual(run("take", "database", "people: testing"), 2)
+        self.assertEqual(run("show"), 0)
+        self.assertEqual(run("release", "database"), 0)
+        self.assertEqual(run("take", "database", "people: testing"), 0)
+        for bad in (("take", "database"), ("take", "../x", "why"), ("take", "Data Base", "why"),
+                    ("take", "database", " "), ("steal", "database")):
+            self.assertEqual(run(*bad), 3, bad)
+
+    def test_an_agent_copy_uses_the_main_folders_mailbox(self) -> None:
+        if not shutil.which("git"):
+            self.skipTest("git is not installed")
+        main = self.root / "main"
+        main.mkdir()
+        git = lambda *a: subprocess.run(["git", *a], cwd=main, capture_output=True, text=True)  # noqa: E731
+        git("init", "-b", "main")
+        git("config", "user.email", "test@example.test")
+        git("config", "user.name", "Test")
+        git("commit", "--allow-empty", "-m", "start")
+        copy = main / ".agent-copies" / "jobs"
+        self.assertEqual(git("worktree", "add", "-b", "jobs/work", str(copy), "main").returncode, 0)
+        self.assertIsNotNone(shared_lock.take("database", "jobs: testing", copy))
+        self.assertTrue((main / "mail" / "lock-database").is_file())
+        self.assertFalse((copy / "mail").exists())
+        self.assertIsNone(shared_lock.take("database", "overseer", main))
 
 
 class NewModule(unittest.TestCase):
@@ -118,6 +209,37 @@ class RunAllTests(unittest.TestCase):
         self.assertEqual(self.run_list("# nothing\n"), 3)
         self.assertEqual(run_all_tests.main(self.root, self.root / "nosuch.txt"), 3)
 
+    def test_lock_line_is_taken_for_the_run_and_released_after(self) -> None:
+        seen = self.root / "seen.txt"
+        look = (f'python -c "import pathlib; pathlib.Path(r\'{seen}\').write_text('
+                f'str(pathlib.Path(r\'{self.root / "mail" / "lock-database"}\').is_file()))"\n')
+        self.assertEqual(self.run_list("lock: database\n" + look), 0)
+        self.assertEqual(seen.read_text(encoding="utf-8"), "True", "the lock was not held during the run")
+        self.assertFalse((self.root / "mail" / "lock-database").exists(), "the lock was not released")
+
+    def test_a_failing_run_still_releases_the_lock(self) -> None:
+        self.assertEqual(self.run_list('lock: database\npython -c "import sys; sys.exit(1)"\n'), 2)
+        self.assertFalse((self.root / "mail" / "lock-database").exists())
+
+    def test_a_lock_someone_else_holds_stops_the_run_and_is_left_alone(self) -> None:
+        shared_lock.take("database", "another session", self.root)
+        ran = self.root / "ran.txt"
+        self.list.write_text(f'lock: database\npython -c "open(r\'{ran}\', \'w\').write(\'x\')"\n',
+                             encoding="utf-8")
+        script = (f"import sys; sys.path.insert(0, r'{ROOT / 'tools'}'); import run_all_tests, pathlib, shared_lock; "
+                  f"shared_lock.time.sleep = lambda s: None; "
+                  f"sys.exit(run_all_tests.main(pathlib.Path(r'{self.root}'), pathlib.Path(r'{self.list}'), 0))")
+        out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 3, out.stderr)
+        self.assertFalse(ran.exists(), "the tests ran without the lock")
+        self.assertIn("another session", shared_lock.holder("database", self.root))
+
+    def test_lock_lines_are_not_commands(self) -> None:
+        self.list.write_text("lock: database\nLock: device\npython -c \"pass\"\n", encoding="utf-8")
+        self.assertEqual(run_all_tests.commands(self.list), ['python -c "pass"'])
+        self.assertEqual(run_all_tests.locks(self.list), ["database", "device"])
+        self.assertEqual(run_all_tests.locks(), [], "the template's own list must take no lock")
+
     def test_real_list_names_the_tool_tests(self) -> None:
         self.assertIn("python -m unittest discover -s tests/tools", run_all_tests.commands())
 
@@ -162,6 +284,23 @@ class CommitHook(unittest.TestCase):
             f.write("- change\n")
         self.git("add", "-A")
         self.assertEqual(self.git("commit", "-m", GOOD), 0, "code with MODULE.md refused")
+
+    def test_hook_refuses_a_changed_test_without_a_reason(self) -> None:
+        test = self.root / "modules" / "jobs" / "tests" / "test_a.txt"
+        test.parent.mkdir(parents=True)
+        test.write_text("expect 4\n", encoding="utf-8")
+        self.git("add", "-A")
+        self.assertEqual(self.git("commit", "-m", GOOD), 0, "a new test needs no tag and no MODULE.md")
+        test.write_text("expect 5\n", encoding="utf-8")
+        self.git("add", "-A")
+        self.assertNotEqual(self.git("commit", "-m", GOOD), 0, "a changed test got in unmarked")
+        self.assertNotEqual(self.git("commit", "-m", "Merge the new answer\n\n" + GOOD), 0,
+                            "calling it a merge got a changed test in")
+        self.assertNotEqual(self.git("commit", "-m", GOOD + "[test-change: .]"), 0)
+        self.assertEqual(self.git("commit", "-m", GOOD + "[test-change: 4 was wrong, owner agreed]"), 0)
+        test.unlink()
+        self.git("add", "-A")
+        self.assertNotEqual(self.git("commit", "-m", GOOD), 0, "a deleted test got in unmarked")
 
 
 class BranchScope(unittest.TestCase):

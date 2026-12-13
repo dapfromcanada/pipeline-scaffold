@@ -16,7 +16,9 @@ Checklist. Do every line, and say for each what you ran or read.
 2. **Is every test still there?** Compare the test files and `tools/test_commands.txt` with the
    last gate (`git diff <last gate commit> -- tests modules/*/tests tools/test_commands.txt`).
    A test that was deleted, skipped or loosened is a finding unless `docs/DECISIONS.md` says
-   {{OWNER}} agreed.
+   {{OWNER}} agreed. Every commit that changed an existing test must carry `[test-change: reason]`
+   (`git log <last gate commit>..HEAD --grep "test-change:"`); read each reason against its diff.
+   A changed test with no tag is a finding: someone skipped the commit check.
 3. **Did every merge stay in its lane?** For each branch merged in this phase, the merge commit
    should say `check_branch_scope` passed, or name each file that was allowed and why. A merge
    with neither is a finding.

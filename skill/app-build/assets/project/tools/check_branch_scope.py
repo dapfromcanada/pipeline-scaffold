@@ -3,7 +3,7 @@
     python tools/check_branch_scope.py jobs/first-work
     python tools/check_branch_scope.py jobs/first-work --allow docs/CONTRACTS.md --reason "owner OK'd the new rule"
 
-The module guard stops Claude's Edit and Write tools from leaving a module, but a shell command
+The module guard stops Claude's edit tools from leaving a module, but a shell command
 can still write anywhere. This check closes that gap at the one place it matters: the overseer
 runs it on every branch before merging it into `main`.
 

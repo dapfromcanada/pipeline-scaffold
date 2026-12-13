@@ -159,6 +159,42 @@ class Guard(unittest.TestCase):
         self.assertEqual(run(copy, str(main / "CLAUDE.md")), 2)
         self.assertEqual(run(copy, "mail/overseer/note.md"), 2)  # a mail folder in the copy isn't the mailbox
 
+    def test_agent_copy_without_a_marker_is_not_the_overseer(self) -> None:
+        """A copy that lost its marker must not get the overseer's freedom: every edit is blocked."""
+        main = make_repo(self.base / "main")
+        copy = self.base / "main" / ".agent-copies" / "jobs"
+        gitdir = main / ".git" / "worktrees" / "jobs"
+        gitdir.mkdir(parents=True)
+        (gitdir / "commondir").write_text("../..\n", encoding="utf-8")
+        for m in MODULES:
+            (copy / "modules" / m).mkdir(parents=True)
+            (copy / "modules" / m / "MODULE.md").write_text("x", encoding="utf-8")
+        (copy / ".git").write_text(f"gitdir: {gitdir}\n", encoding="utf-8")
+        for rel in ("modules/jobs/MODULE.md", "modules/people/MODULE.md", "CLAUDE.md",
+                    str(main / "CLAUDE.md"), str(main / "mail" / "overseer" / "note.md")):
+            self.assertEqual(run(copy, rel), 2, rel)
+        # AGENT_MODULE still counts in a copy, and limits it as a marker would.
+        self.assertEqual(run(copy, "modules/jobs/MODULE.md", env_module="jobs"), 0)
+        self.assertEqual(run(copy, "modules/people/MODULE.md", env_module="jobs"), 2)
+
+    def test_folder_with_no_git_and_no_marker_is_blocked(self) -> None:
+        folder = self.base / "loose"
+        (folder / "modules" / "jobs").mkdir(parents=True)
+        (folder / "modules" / "jobs" / "MODULE.md").write_text("x", encoding="utf-8")
+        self.assertEqual(run(folder, "modules/jobs/MODULE.md"), 2)
+
+    def test_notebook_edit_is_guarded_too(self) -> None:
+        """NotebookEdit names its file notebook_path, not file_path."""
+        repo = make_repo(self.base / "r", marker="jobs")
+
+        def notebook(rel: str) -> int:
+            return run(repo, None, raw=json.dumps(
+                {"cwd": str(repo), "tool_input": {"notebook_path": str(repo / rel)}}))
+
+        self.assertEqual(notebook("modules/jobs/notes.ipynb"), 0)
+        self.assertEqual(notebook("modules/people/notes.ipynb"), 2)
+        self.assertEqual(notebook("tools/x.ipynb"), 2)
+
     def test_area_agent_is_limited_to_its_paths(self) -> None:
         repo = make_repo(self.base / "r", marker="shell", areas={"shell": ["apps/shell", "docs/GUI.md"]})
         for rel in ("apps/shell/main.py", "apps/shell/deep/er/x.py", "docs/GUI.md"):
@@ -226,10 +262,10 @@ class RealRepo(unittest.TestCase):
             self.assertNotIn("Edit", tools, f"{readonly} must not be able to edit")
             self.assertNotIn("Write", tools, f"{readonly} must not be able to write")
 
-    def test_settings_run_the_guard_on_edit_and_write(self) -> None:
+    def test_settings_run_the_guard_on_every_edit_tool(self) -> None:
         settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
         hook = settings["hooks"]["PreToolUse"][0]
-        self.assertEqual(hook["matcher"], "Edit|Write")
+        self.assertEqual(hook["matcher"], "Edit|Write|MultiEdit|NotebookEdit")
         self.assertIn("module_guard.py", hook["hooks"][0]["command"])
 
 

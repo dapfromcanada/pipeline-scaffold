@@ -44,7 +44,7 @@ usually there. Do what it asks, reply by mail, and move each handled note to `ma
 | `oversight/` | The overseer's files: `LEAD.md` (its job), `HANDOVER.md` (what one overseer session leaves for the next), `STATUS.md` (where everything stands), `AUDIT.md` (how the project is checked from outside), `AUDIT_LOG.md` (findings) |
 | `.claude/agents/` | Helper agents for short jobs: `module-checker`, `auditor`, `researcher`, `test-writer` |
 | `mail/` | The shared mailbox: one folder per session (gitignored). See "Mail between sessions" |
-| `tools/` | Commit checks, `check_branch_scope.py` (run before every merge), `guard_live_check.py` (proves the guard is on in this session), `new_module.py`, `setup.py`, `run_all_tests.py`, session launchers |
+| `tools/` | Commit checks (message, `MODULE.md`, changed tests), `shared_lock.py` (one session at a time on shared things), `check_branch_scope.py` (run before every merge), `guard_live_check.py` (proves the guard is on in this session), `new_module.py`, `setup.py`, `run_all_tests.py`, session launchers |
 | `templates/` | Templates for a new module and for mail notes, and `dot-claude/`: the master copy of `.claude/` (`tools/setup.py` copies it; a test fails if the two differ) |
 | `tests/` | Tests that belong to no single module (the tool tests, the end-to-end test) |
 
@@ -79,7 +79,9 @@ the code and logs any difference.
   the repo (a git worktree) **inside the main folder**, in `.agent-copies/<name>/` (gitignored),
   with its marker. The overseer merges each copy's finished work back into `main`. Without a
   marker, the `AGENT_MODULE` variable set by `tools/session.sh <module>` (Windows:
-  `.\tools\session.ps1 <module>`) counts instead. Neither one: the session is the overseer.
+  `.\tools\session.ps1 <module>`) counts instead. Neither one: in the main folder the session is
+  the overseer; in an agent copy every edit is blocked (a copy that lost its marker must not get
+  the overseer's freedom).
 - **A module session can only edit its own files.** A hook (`.claude/hooks/module_guard.py`)
   blocks edits elsewhere, and before every merge the overseer runs
   `tools/check_branch_scope.py`, which catches changes made any other way. Need another module
@@ -129,8 +131,14 @@ Still open: anything left to do (optional)
   exactly one owning module, listed in `docs/DEPENDENCIES.md`. Only the owner changes it. Need a
   change to someone else's? Send its module a request by mail.
 - **Docs move with code.** Every commit that changes a module's code also updates its
-  `MODULE.md`. The commit check blocks it otherwise. If no doc change is needed, put
-  `[no-doc: reason]` in the commit message.
+  `MODULE.md`. The commit check blocks it otherwise. A module's tests, `SPEC.md` and `CLAUDE.md`
+  aren't its code, and files outside `modules/` never count, so those commits need nothing. If a
+  code change really needs no doc change, put `[no-doc: reason]` in the commit message.
+- **Shared things take a lock.** A database, test area or device that exists only once on this
+  computer is used by one session at a time. Take its lock right before and release it right
+  after: `python tools/shared_lock.py take <what> "<who and why>"`. The full test run does this
+  itself for every `lock:` line in `tools/test_commands.txt`. Release only your own lock; if
+  one is held by a session that is gone, tell the overseer.
 - **Never edit generated files.** Regenerate them.
 - **For anything a person sees:** every error message can be copied and says what happened,
   when and where; every button, field and menu item has a hint; the app has Help, and help is
@@ -176,7 +184,9 @@ wasn't touched."
 3. A new kind of test gets a line in `tools/test_commands.txt`, so the one command runs it.
 4. A bug report becomes a failing test first, then the fix.
 5. **Never change or delete a test to make it pass** unless {{OWNER}} agrees the expected answer
-   was wrong.
+   was wrong. A commit that changes, renames or deletes an existing test file (expected results
+   and `tools/test_commands.txt` included) must say why with `[test-change: reason]` in its
+   message; the commit check blocks it otherwise. Adding a new test needs nothing.
 6. After three honest tries, stop and explain the problem in plain words.
 
 ## Safety

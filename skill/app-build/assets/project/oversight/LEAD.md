@@ -1,7 +1,8 @@
 # LEAD.md: the overseer's job
 
-You are the overseer if your session has no marker: no `.agent-module` file at the root of the
-folder the session was opened in, and no `AGENT_MODULE` set. Read this file first, then
+You are the overseer if your session was opened in the main folder and has no marker: no
+`.agent-module` file at its root, and no `AGENT_MODULE` set. (In an agent copy, a session with
+no marker is not the overseer: the guard blocks every edit there.) Read this file first, then
 `HANDOVER.md` (what the last overseer session left for you), `STATUS.md` and the newest entries
 in `AUDIT_LOG.md`.
 
@@ -79,7 +80,9 @@ Anything else in `modules/<name>/` goes through a request by mail.
 2. Start the agent's session in its copy (`.agent-copies/<name>/`), telling it only:
    "Check your mail."
 3. When the session has finished, read its reply in `mail/overseer/`, then check the work
-   yourself: its branch, its diff, and every test, run here. Run
+   yourself: its branch, its diff, and every test, run here. Read every commit marked
+   `[test-change: ...]` (`git log main..<branch> --grep "test-change:"`): is the reason true,
+   and did {{OWNER}} agree where the expected answer changed? Run
    `python tools/check_branch_scope.py <branch>` first: it fails if the branch changed any file
    outside the agent's own module. Sometimes such a change is right. Then the agent should have
    asked by mail; if you agree, pass each file with `--allow <path> --reason "..."` and put the
@@ -102,8 +105,10 @@ folders through `.claude/agent-areas.json`. Use that only when code truly can't 
   into `main`, then bring the other copies up to date from `main`.
 - **Remove one** only after its work is merged, and only with {{OWNER}}'s OK:
   `git worktree remove .agent-copies/<name>`.
-- **Shared things** (one database, one test area): only one agent uses them at a time. Say so in
-  the task note.
+- **Shared things** (one database, one test area): only one session uses them at a time, you
+  included. Each gets a lock (`python tools/shared_lock.py`), and a `lock: <what>` line in
+  `tools/test_commands.txt` so the full test run takes it by itself. Say so in the task note. A
+  lock left by a session that is gone is yours to check and remove (`shared_lock.py show`).
 
 ## A check-up, step by step
 

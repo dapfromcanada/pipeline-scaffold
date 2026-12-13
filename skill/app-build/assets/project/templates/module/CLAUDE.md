@@ -28,6 +28,10 @@ Short jobs only; you stay the builder of this module. They are defined in `.clau
 - Update `MODULE.md`: what changed (one line under "Changes") and the "Last verified" line
 - Run all tests: `python tools/run_all_tests.py`
 - A new kind of test? Ask the overseer by mail to add its command to `tools/test_commands.txt`
+- Changed or deleted an existing test? Say why in the commit: `[test-change: reason]`. If the
+  expected answer changed, {{OWNER}} must have agreed first
+- Using something shared outside the test run (the one database, a device)? Take its lock
+  first and release it after: `python tools/shared_lock.py`
 - Changing something another module uses? Send its users a note by mail first. Never just change it.
 - New shared thing or new user of one? Update `/docs/DEPENDENCIES.md` in the same commit
 - Think the spec is wrong? Mail the overseer what should change and why. Don't build around it.
