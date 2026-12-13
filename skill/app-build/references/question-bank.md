@@ -226,6 +226,18 @@ Ask: **"Are these the tools? Swap anything?"** Wait for yes.
 25. **Any rules of yours that every agent must follow?**
     Why: they go into the rules in your words. Example: "Any change is new software and gets the
     full retest."
+25b. **Who may see or change what, and what must a person approve?** Ask only what applies.
+    If step 1 named more than one kind of user: "Can a <kind> see <the thing the other kind
+    owns>? Yes or no." for each pair that matters. If AI agents or automatic jobs will act
+    inside the finished app: "Which of these must a person approve before it happens: <the
+    actions that touch money, customers, schedules or anything that can't be undone>?"
+    Propose the list; the user corrects it.
+    Why: on a real project these two were left vague, and an outside audit later found a role
+    reading what it shouldn't and an agent able to do what only a person should. Each answer
+    becomes a dated row in the decisions (`{{DECISION_ROWS}}`, worded "A <kind> may not see
+    ..." or "A person must approve ..."), and `docs/CONTRACTS.md` section 6 says each one is
+    enforced where the data lives and has a test.
+    Example: "A technician sees only their own hours. A person must approve every invoice."
 26. **Will it go on GitHub, and under which account?** Record it only. Never create a repo or
     push.
 

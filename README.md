@@ -39,6 +39,8 @@ agent.
 | A merge check | Before every merge, lists any file a branch changed outside its module. Nothing gets in unseen |
 | Commit checks | Every commit says why and how it was tested; code can't change without its status file; a changed or deleted test must say why |
 | A lock | One session at a time on anything the agents share, such as the one test database |
+| A copy check | Tells the overseer when an agent's copy is still running old rules |
+| An encoding check | Finds byte-order marks and garbled text anywhere in the repo |
 | A mailbox | Agents pass notes through files. You never carry messages between chat windows |
 | The overseer's files | Its job, where everything stands, dated findings, and a handover page so each overseer session can start fresh |
 | Helper agents | Short-job helpers any session can start: check a module against its spec, audit a phase with fresh eyes, look something up, write tests for one rule |

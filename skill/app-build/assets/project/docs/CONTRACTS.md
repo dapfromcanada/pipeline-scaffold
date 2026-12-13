@@ -48,6 +48,19 @@ Applies to every module that shows anything on a screen.
 Every claim in a finding, request or report carries a confidence mark:
 **[measured]**, **[confirmed]** or **[inference]** (see the root `CLAUDE.md`).
 
+## 6. Who may see and do what
+
+- **Enforced where the data lives.** A rule about who may see or change something is enforced
+  by the part that holds the data (the database, the service, the file's own access), never
+  only by hiding a button or a screen. Each such rule has a test that tries it the direct way.
+- **A person approves what the plan says a person approves.** Where an agent or an automatic
+  job may act inside the app, it proposes and a person approves anything on the "a person must
+  approve" list in `docs/DECISIONS.md`. The check for "is this a person" lives in one shared
+  place, is used by every action on that list, and each one has a test where an agent tries it
+  and is refused.
+- **One shared check per question.** "Is this user allowed to manage X" is answered by one
+  function its owner offers, listed in `docs/DEPENDENCIES.md`. No module keeps a private copy.
+
 ## Changes
 
 - {{DATE}}: first draft.

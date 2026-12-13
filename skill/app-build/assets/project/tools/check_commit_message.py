@@ -12,16 +12,20 @@ Required format (subject line first, then these sections; "Why:" and "Tested:" a
     Tested: what was run and the result ("42 passed, 0 failed")
     Still open: anything left to do (optional)
 
-Merge, revert, fixup! and squash! commits are skipped.
+Only a real merge is skipped: Git is in the middle of one (MERGE_HEAD exists). A subject that
+merely starts with "Merge" or "Revert" is checked like any other, and so is a revert: undoing a
+change is a change, so it says why and what was tested (`git revert --no-commit <hash>`, then
+commit with a full message).
 Exit codes follow CONTRACTS.md: 0 pass, 2 fail (commit blocked), 3 could not run.
 """
 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
+from pathlib import Path
 
-SKIP = re.compile(r"^(Merge |Revert |fixup! |squash! )")
 # [ \t]* and not \s*: \s would run on to the next line, so an empty "Why:" followed by any
 # other line would pass.
 REQUIRED = {
@@ -30,13 +34,24 @@ REQUIRED = {
 }
 
 
-def problems(message: str) -> list[str]:
+def merging() -> bool:
+    """True while Git is making a merge commit (MERGE_HEAD exists). False if Git can't say."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "--git-path", "MERGE_HEAD"],
+                             capture_output=True, text=True)
+    except OSError:
+        return False
+    path = out.stdout.strip()
+    return out.returncode == 0 and bool(path) and Path(path).exists()
+
+
+def problems(message: str, merge: bool = False) -> list[str]:
     """Return what's missing from the message; empty means it passes."""
     # Git leaves comment lines (starting with #) in the file; they are not part of the message.
     text = "\n".join(line for line in message.splitlines() if not line.startswith("#")).strip()
     if not text:
         return ["the message is empty"]
-    if SKIP.match(text):
+    if merge:
         return []
     return [f'a "{name}" line' for name, pattern in REQUIRED.items() if not pattern.search(text)]
 
@@ -50,7 +65,7 @@ def main(argv: list[str]) -> int:
     except OSError as err:
         print(f"check_commit_message: could not run: {err}", file=sys.stderr)
         return 3
-    missing = problems(message)
+    missing = problems(message, merging())
     if not missing:
         return 0
     print("Commit blocked: the message needs " + " and ".join(missing) + ".", file=sys.stderr)

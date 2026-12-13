@@ -44,7 +44,7 @@ usually there. Do what it asks, reply by mail, and move each handled note to `ma
 | `oversight/` | The overseer's files: `LEAD.md` (its job), `HANDOVER.md` (what one overseer session leaves for the next), `STATUS.md` (where everything stands), `AUDIT.md` (the gate audit and the outside audit, both run every phase), `CLICK_TEST.md` (using the finished phase like a real person), `AUDIT_LOG.md` (findings) |
 | `.claude/agents/` | Helper agents for short jobs: `module-checker`, `auditor`, `researcher`, `test-writer` |
 | `mail/` | The shared mailbox: one folder per session (gitignored). See "Mail between sessions" |
-| `tools/` | Commit checks (message, `MODULE.md`, changed tests), `shared_lock.py` (one session at a time on shared things), `check_branch_scope.py` (run before every merge), `guard_live_check.py` (proves the guard is on in this session), `new_module.py`, `setup.py`, `run_all_tests.py`, session launchers |
+| `tools/` | Commit checks (message, `MODULE.md`, changed tests), `shared_lock.py` (one session at a time on shared things), `check_encoding.py`, `check_copies.py` (is every agent copy running the current rules?), `check_branch_scope.py` (run before every merge), `guard_live_check.py` (proves the guard is on in this session), `new_module.py`, `setup.py`, `run_all_tests.py`, session launchers |
 | `templates/` | Templates for a new module and for mail notes, and `dot-claude/`: the master copy of `.claude/` (`tools/setup.py` copies it; a test fails if the two differ) |
 | `tests/` | Tests that belong to no single module (the tool tests, the end-to-end test) |
 
@@ -113,7 +113,8 @@ needs a note saying why.
 ## Commit messages
 
 The commit is the detailed memory of each change. The commit check blocks a message without
-"Why:" and "Tested:" lines.
+"Why:" and "Tested:" lines. Only a real merge is let through without them. A revert is a change
+like any other: `git revert --no-commit <hash>`, then commit with a full message.
 
 ```
 Short subject line
@@ -140,6 +141,11 @@ Still open: anything left to do (optional)
   itself for every `lock:` line in `tools/test_commands.txt`. Release only your own lock; if
   one is held by a session that is gone, tell the overseer.
 - **Never edit generated files.** Regenerate them.
+- **Text files are UTF-8 with no byte-order mark.** `python tools/check_encoding.py` checks the
+  whole repo and is part of the full test run. On Windows, never write a file with PowerShell's
+  `>`: it can write UTF-16 and add a byte-order mark.
+- **Who may see and do what is enforced where the data lives**, never only by hiding it on
+  screen (`docs/CONTRACTS.md` section 6).
 - **For anything a person sees:** every error message can be copied and says what happened,
   when and where; every button, field and menu item has a hint; the app has Help, and help is
   part of "done" (`docs/CONTRACTS.md` §4).

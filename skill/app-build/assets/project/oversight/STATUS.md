@@ -22,7 +22,8 @@ Kept by the overseer (see `LEAD.md`). Marks: **not started**, **in progress**, *
 | Piece | Status | Note |
 | --- | --- | --- |
 | Repo structure and rules | done | {{DATE}} |
-| Commit checks (Why/Tested, MODULE.md) | done | Turned on by `python tools/setup.py` |
+| Commit checks (Why/Tested, MODULE.md, changed tests) | done | Turned on by `python tools/setup.py` |
+| Encoding check, shared lock, agent-copy check | done | {{DATE}}; tool tests pass |
 | Module guard | done | {{DATE}}; guard tests pass |
 | Shared mailbox (`mail/`) | done | {{DATE}} |
 | End-to-end known-answer test | not started | |

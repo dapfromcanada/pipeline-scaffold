@@ -20,12 +20,16 @@ Checklist. Do every line, and say for each what you ran or read.
    (`git log <last gate commit>..HEAD --grep "test-change:"`); read each reason against its diff.
    A changed test with no tag is a finding: someone skipped the commit check.
 3. **Did every merge stay in its lane?** For each branch merged in this phase, the merge commit
-   should say `check_branch_scope` passed, or name each file that was allowed and why. A merge
-   with neither is a finding.
+   should say `check_branch_scope` passed, or name each file that was allowed and why, and
+   `AUDIT_LOG.md` should hold the proof. A merge with neither is a finding. So is a commit that
+   calls itself "Merge ..." but has one parent (`git log --min-parents=0 --max-parents=1
+   --grep "^Merge "`).
 4. **Does each module match its spec?** Read the `module-checker` reports for the modules this
    phase touched (run it yourself if there are none). Differences are findings.
 5. **The worst bugs.** For each one named at the top of `CLAUDE.md`: is there a test that would
-   catch it, and can you think of a way it could still happen? Say how.
+   catch it, and can you think of a way it could still happen? Say how. For every rule this
+   phase added about who may see or do what: is it enforced where the data lives, or is the
+   thing only hidden on screen? Try it the direct way.
 6. **The standards.** Pick one screen or command this phase added and check it against the
    files in `docs/standards/`: hints, help, errors that can be copied, light and dark.
 7. **Secrets.** Search the phase's commits for passwords, keys and tokens

@@ -5,7 +5,21 @@ Dated findings from the overseer. Newest at the bottom. Every finding has a conf
 was checked; **[inference]** reasoning only, treat it as a question.
 
 Each finding ends with what happened to it: **fixed** (commit), **request** (mail note),
-**open** or **{{OWNER}} to decide**.
+**open** or **{{OWNER}} to decide**. When that changes, change it here in the same commit as
+the fix or the merge: a finding still marked "open" after it was fixed is itself a finding.
+
+This file is the record. Mail can be deleted at any time, so the proof of a check (what was
+run, the counts, what was allowed and why) is written here, never only in a mail note.
+
+## Open now
+
+Every finding that is not closed, from any date or audit, in one place. Add a line when a
+finding is logged; remove it when the finding is fixed or {{OWNER}} has accepted it. If this
+list and the entries below disagree, the list is wrong: fix it.
+
+| Finding | Logged | What | Owner | Waiting on |
+| --- | --- | --- | --- | --- |
+| Setup 2 | {{DATE}} | Nothing re-runs the tests off this computer | overseer | The repo being hosted |
 
 ---
 

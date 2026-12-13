@@ -22,7 +22,9 @@ in `AUDIT_LOG.md`.
 6. **Writes requests, not fixes.** A problem inside a module becomes a mail note to that module
    (`mail/<module>/`). The module session fixes it and replies by mail. The overseer checks the
    fix and closes the finding.
-7. **Logs findings** in `AUDIT_LOG.md`: dated, each with a confidence mark.
+7. **Logs findings** in `AUDIT_LOG.md`: dated, each with a confidence mark, and keeps its "Open
+   now" list true. The log is the record: the proof of every check goes there, never only in a
+   mail note. Handled mail goes to `mail/overseer/done/` the same day.
 8. **Reports to {{OWNER}} in plain words.** Lead with the answer. About three lines: what
    changed, what it was tested on, the results. One question at a time when it's {{OWNER}}'s
    decision.
@@ -89,9 +91,11 @@ Anything else in `modules/<name>/` goes through a request by mail.
 
 1. Write the task as a mail note in the agent's folder (`mail/<name>/`), using
    `templates/mail-message.md`: what, why, how "done" is checked.
-2. Start the agent's session in its copy (`.agent-copies/<name>/`), telling it only:
+2. Run `python tools/check_copies.py`. A copy that sat idle while `main` moved on still has
+   the old guard and the old commit checks; bring it up to date first.
+3. Start the agent's session in its copy (`.agent-copies/<name>/`), telling it only:
    "Check your mail."
-3. When the session has finished, read its reply in `mail/overseer/`, then check the work
+4. When the session has finished, read its reply in `mail/overseer/`, then check the work
    yourself: its branch, its diff, and every test, run here. Read every commit marked
    `[test-change: ...]` (`git log main..<branch> --grep "test-change:"`): is the reason true,
    and did {{OWNER}} agree where the expected answer changed? Run
@@ -99,8 +103,12 @@ Anything else in `modules/<name>/` goes through a request by mail.
    outside the agent's own module. Sometimes such a change is right. Then the agent should have
    asked by mail; if you agree, pass each file with `--allow <path> --reason "..."` and put the
    reason in the merge commit. If you don't agree, send a note to take it out.
-4. Good: merge into `main`, update `STATUS.md`, refresh the other copies from `main`, move the
-   reply to `mail/overseer/done/`. Not good: send a new note saying exactly what to fix.
+5. Good: merge into `main`. Then, in one commit right after the merge: add a line to
+   `AUDIT_LOG.md` with the proof (the branch, your own test counts, what `check_branch_scope`
+   said and any file you allowed), update `STATUS.md` and the "Open now" list. Refresh every
+   copy from `main` (in each copy, `git merge main`), run `python tools/check_copies.py`, and
+   move the reply to `mail/overseer/done/`. Not good: send a new note saying exactly what to
+   fix.
 
 ## Agent copies
 
@@ -128,7 +136,9 @@ folders through `.claude/agent-areas.json`. Use that only when code truly can't 
 2. Run the full test suite. Log the counts.
 3. For each module that changed since the last check-up: compare `SPEC.md`, `MODULE.md` and the
    code. Check what it shares in `docs/DEPENDENCIES.md`.
-4. Log findings in `AUDIT_LOG.md`; mail requests to modules for their problems.
+4. Log findings in `AUDIT_LOG.md`; mail requests to modules for their problems. Go down the
+   "Open now" list: is each line still open, and is anything fixed still listed?
+   Run `python tools/check_copies.py`.
 5. Update `STATUS.md`. Commit (Why: / Tested: lines as usual).
 6. Report to {{OWNER}}.
 

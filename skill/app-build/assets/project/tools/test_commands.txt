@@ -6,3 +6,4 @@
 # it at the end, so two agents never use it at once. See tools/shared_lock.py.
 # lock: database
 python -m unittest discover -s tests/tools
+python tools/check_encoding.py
