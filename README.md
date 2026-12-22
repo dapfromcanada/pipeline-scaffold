@@ -54,6 +54,9 @@ agent.
 - Light and dark both work, and the app follows the computer's setting.
 - Agents commit without asking and never push without your OK.
 - Any change is new software: the whole test suite runs, never only "the part that changed".
+- Before any code is built, a separate session on the strongest model reviews the plan,
+  contracts and specs cold; its findings are fixed or accepted by you before the first
+  "proceed".
 - A phase isn't finished until its tests pass, a fresh-eyes audit and an outside audit by a
   separate session have run, someone has clicked through any screen it changed, and you say
   "proceed".

@@ -36,6 +36,7 @@ The choices behind the skill, and the reason for each. New choices go at the bot
 | On each computer, the first session proves the guard is live: it sets a module marker, tries a real edit outside that module, and records that it was refused | The guard's own tests run it by hand. They can't tell whether the session really loaded it. Hooks load when a session starts, so the first session after setup is asked to reopen the folder first |
 | After the interview the skill hands over and stops; the overseer always begins in a new session with "read START.md" | The interview fills the session, and the guard isn't loaded until a session starts |
 | The guard's files are kept as templates and copied into place by the project's own setup | A chat session isn't allowed to write there; setup runs on the owner's computer and is |
+| Before any code, a separate session on the strongest model reviews the plan, contracts and specs cold; its findings are closed before the first "proceed" | Every later check measures the work against the plan, so a gap in the plan itself would pass every gate. It is cheapest to fix before anyone builds on it |
 
 ## Rules every project gets
 

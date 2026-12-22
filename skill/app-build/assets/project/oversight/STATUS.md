@@ -9,6 +9,7 @@ Kept by the overseer (see `LEAD.md`). Marks: **not started**, **in progress**, *
 
 | Phase | What | Status | Note |
 | --- | --- | --- | --- |
+| Plan review | Plan, contracts and every spec read cold before any code (`AUDIT.md` part 0) | not started | |
 | 0. Foundation | Shared pieces, test data, end-to-end test on stubs | not started | |
 
 ## Modules

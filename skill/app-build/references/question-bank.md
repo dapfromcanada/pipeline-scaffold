@@ -248,7 +248,10 @@ the worst bugs; the phases in order, each with what gets built and a "done when"
 checked; the gate between phases (all tests run, results reported, wait for "proceed"; for
 multi, a fresh-eyes audit by a helper agent runs first, then an outside audit by a separate
 session, then a click-through test of anything a person sees, and every finding is fixed or
-accepted by the owner); the first end-to-end test and its known right answer; anything still open.
+accepted by the owner); for multi, the plan review before any code (once the specs are
+written, a separate session on the strongest model reads the plan, contracts and specs cold,
+and its findings are fixed or accepted before the first "proceed"); the first end-to-end test
+and its known right answer; anything still open.
 
 Before showing it, check silently: does a shared thing have no owner? Are two modules really
 one? Does a module depend on one built later? Does every "done when" name something that can be

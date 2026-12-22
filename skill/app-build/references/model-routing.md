@@ -73,10 +73,11 @@ tier comes from who starts it:
 | `researcher` | Looks something up and reports back | mid (latest Sonnet) or above |
 | `test-writer` | Writes tests for one rule | mid (latest Sonnet) or above |
 
-Two checks at each gate are separate sessions, not helpers, so their model is picked when the
-session is started: the outside audit runs at the strongest tier there is, on a different model
-from the builders' where one is available; the click-through test needs a session that can
-drive the app, at mid tier or above.
+Three checks are separate sessions, not helpers, so their model is picked when the session is
+started. The plan review (once, before any code: it is the "spec review" in the table above)
+and the outside audit (at every phase gate) run at the strongest tier there is, on a different
+model from the one that wrote the plan or did the building where one is available. The
+click-through test needs a session that can drive the app, at mid tier or above.
 
 The auditor finds; it does not decide. The "proceed?" decision stays with the overseer at the
 strongest tier and the owner, as the rules above say.

@@ -47,6 +47,28 @@ detail. Two habits prevent that.
 
 Helpers are for short jobs. The warm module sessions stay the builders: they know their module.
 
+## Before any building: the plan review
+
+Every later check measures the work against the plan, so the plan itself is checked first,
+once, before any code (Phase 0 included):
+
+1. With {{OWNER}}, write every module's `SPEC.md` (one at a time), and bring `docs/PLAN.md`,
+   `docs/CONTRACTS.md` and `docs/DEPENDENCIES.md` up to date with them. Commit.
+2. **The plan review** (`oversight/AUDIT.md`, part 0). A separate session that has had no part
+   in the project, on the strongest model there is (a different one from yours if you can).
+   Start it yourself if you are able to start sessions; if not, ask {{OWNER}} to open one in
+   the main folder and say only: "Read `oversight/AUDIT.md` and do the plan review." A helper
+   won't do here: it is started by you and shares your view of the plan.
+3. When its note arrives, commit its report from `Audit/`, check each finding yourself and log
+   it in `AUDIT_LOG.md` and its "Open now" list. Fix what is yours (specs only with
+   {{OWNER}}'s OK); bring {{OWNER}} each decision, one at a time.
+4. Report to {{OWNER}}: the verdict, each finding and what happened to it. Mark the plan review
+   done in `STATUS.md`. Wait for "proceed" before giving any module building work.
+
+No building starts until each plan review finding is fixed, or {{OWNER}} has decided to accept
+it and that is written down. If {{OWNER}} later adds a module or changes what a spec asks for
+in a big way, run the plan review again before that work is built.
+
 ## The phase gate
 
 When a phase's work is merged and `python tools/run_all_tests.py` passes:
@@ -55,22 +77,31 @@ When a phase's work is merged and `python tools/run_all_tests.py` passes:
    fresh eyes: it has not seen the work being made, and you have.
 2. Copy its findings into `AUDIT_LOG.md`. Send each one to its owner by mail. The gate does not
    pass until each finding is fixed, or {{OWNER}} has decided to accept it and that is written
-   down. The same holds for the findings of steps 3 and 4.
-3. **The outside audit** (`oversight/AUDIT.md`, part 2), every phase. A separate session that
+   down on the "Accepted findings" list in `AUDIT_LOG.md` (what, why, date, who accepted it).
+   The same holds for the findings of steps 3 to 5.
+3. **Re-read the accepted findings yourself.** Go down the "Accepted findings" list: has any
+   item become a real problem, or does this phase make it worse? Move each one that has back to
+   "Open now", with a dated line saying why; it must be fixed or accepted again by {{OWNER}} in
+   writing. Fill in "Last re-checked" for the rest.
+4. **The outside audit** (`oversight/AUDIT.md`, part 2), every phase. A separate session that
    has had no part in the project, on the strongest model there is (a different one from the
-   builders' if you can). Start it yourself if you are able to start sessions; if not, ask
+   builders' if you can). Besides the whole repo, it re-checks the plan for the next phase (what
+   changed in `docs/PLAN.md`, `CONTRACTS.md`, `DEPENDENCIES.md` and `DECISIONS.md` since the last
+   gate, and the specs of the modules the next phase touches) and the accepted findings.
+   Before you start it, make sure the `SPEC.md` of each module the next phase touches is written
+   and committed. Start it yourself if you are able to start sessions; if not, ask
    {{OWNER}} to open one in the main folder and say only: "Read `oversight/AUDIT.md` and do the
    outside audit of phase N." A helper won't do here: it is started by you and shares your
    view. When its note arrives, commit its report from `Audit/`, check each finding yourself,
    and log it.
-4. **The click-through test** (`oversight/CLICK_TEST.md`), if the phase added or changed
+5. **The click-through test** (`oversight/CLICK_TEST.md`), if the phase added or changed
    anything a person sees or uses. First add the phase's row of tasks to that file. Then start
    a fresh session or helper that can drive the app, telling it only: "Read
    `oversight/CLICK_TEST.md` and do the pass for phase N." Each real bug becomes a failing test
    first, then a request to the owning module.
-5. Report to {{OWNER}}: the tests as "N passed, N failed", each check's verdict, anything still
-   open. Wait for "proceed".
-6. After "proceed": rewrite `HANDOVER.md`, then ask once, "Push to GitHub now?"
+6. Report to {{OWNER}}: the tests as "N passed, N failed", each check's verdict, anything still
+   open, and any accepted finding that went back to open. Wait for "proceed".
+7. After "proceed": rewrite `HANDOVER.md`, then ask once, "Push to GitHub now?"
 
 You miss things too; that is not a failing, it is why these checks exist. Keep the proof where
 it lasts: what each check found and what happened to it goes in `AUDIT_LOG.md`, never only in
@@ -133,6 +164,8 @@ folders through `.claude/agent-areas.json`. Use that only when code truly can't 
 ## A check-up, step by step
 
 1. Read `mail/overseer/`, `STATUS.md` and any open requests in the modules' `MODULE.md` files.
+   If no building has started yet: is the plan review done and every finding from it closed?
+   If not, that comes first.
 2. Run the full test suite. Log the counts.
 3. For each module that changed since the last check-up: compare `SPEC.md`, `MODULE.md` and the
    code. Check what it shares in `docs/DEPENDENCIES.md`.

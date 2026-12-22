@@ -14,12 +14,25 @@ run, the counts, what was allowed and why) is written here, never only in a mail
 ## Open now
 
 Every finding that is not closed, from any date or audit, in one place. Add a line when a
-finding is logged; remove it when the finding is fixed or {{OWNER}} has accepted it. If this
-list and the entries below disagree, the list is wrong: fix it.
+finding is logged; remove it when the finding is fixed, or move it to "Accepted findings" below
+when {{OWNER}} has accepted it in writing. If this list and the entries below disagree, the list
+is wrong: fix it.
 
 | Finding | Logged | What | Owner | Waiting on |
 | --- | --- | --- | --- | --- |
 | Setup 2 | {{DATE}} | Nothing re-runs the tests off this computer | overseer | The repo being hosted |
+
+## Accepted findings
+
+Every finding {{OWNER}} decided to live with instead of fixing, from any audit, in one place.
+A finding moves here from "Open now" only with {{OWNER}}'s written OK. At every phase gate the
+overseer and the outside auditor read this list again (`AUDIT.md`): an item that has become a
+real problem, or that the new phase makes worse, goes back to "Open now", and stays there until
+it is fixed or {{OWNER}} accepts it again in writing (a new date on its line).
+
+| Finding | What | Why accepted | Date | Accepted by | Last re-checked |
+| --- | --- | --- | --- | --- | --- |
+| _none yet_ | | | | | |
 
 ---
 

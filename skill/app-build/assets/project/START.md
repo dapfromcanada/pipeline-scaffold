@@ -43,8 +43,11 @@ Say what you ran and what happened after each one. Stop at the first step that f
 6. **Report to {{OWNER}}**, about three lines: what setup did, the test result as "N passed,
    N failed", that the guard blocked a live edit, and where the project stands.
 
-7. **Ask one question:** which module's `SPEC.md` to write first. Nothing gets built until a
-   module has an approved spec.
+7. **Ask one question:** which module's `SPEC.md` to write first. Nothing gets built until
+   every module has an approved spec and the plan review is done: a separate session on the
+   strongest model reads the plan, contracts and specs cold before any code, and each of its
+   findings is fixed or accepted by {{OWNER}} in writing (`oversight/LEAD.md`, "Before any
+   building").
 
 Commit without asking from here on, once the tests and the commit check pass. Never push
 without {{OWNER}}'s OK.
